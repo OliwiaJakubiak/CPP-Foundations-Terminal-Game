@@ -1,2 +1,32 @@
-# cpp-learning-hub
-All of my cpp practice in one place. 
+# ✎ C++ Learning Hub
+
+Welcome to my personal archive of C++ exercises and daily code practices. Utilizing this space to systematically review C++ foundations, master clean industry-standard notation, and document my continuous coding progression 
+
+---
+
+## Exercise Tracker
+
+| Source | Focus / Exercise Name | Status |
+| :---- | :--- | :---: | 
+| **Codedex** | '01-the-program.cpp' (Hello World) | ✔ |
+| **Codedex** | '02-howdy.cpp' (Hello World) | ✔ |
+| **Codedex** | '03-see-ya-later-alligator.cpp' (Hello World) | ⟳ |
+| **Codedex** | '04-ouija-board.cpp' (Hello World) | ⟳ |
+| **Codedex** | '05-sign-bunny.cpp' (Hello World) | ⟳ |
+| **Codedex** | 'bonus-compile-and-execute.cpp' (Hello World) | ⟳ |
+| **Codedex** | '06-data-types' (Variables) | ➤ |
+
+This table will be update as I progress ...
+
+*Legend: ✔ Completed | ⟳ In Progress | ➤ Upcoming* 
+
+---
+
+## Repository Structure 
+
+The files in this repository are organized by their origin and topic: 
+
+* **'codedex/** - All concepts, challenges, and checkpoints completed along the Codedex track
+* **'personal-projects/** - Standalone utilities, terminal games, and logic experiments built from scratch
+* **'independent-practice/'** - Syntax practice, algorithmic puzzles, and challenges from other platforms
+
