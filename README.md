@@ -10,13 +10,12 @@ Welcome to my personal archive of C++ exercises and daily code practices. Utiliz
 | :---- | :--- | :---: | 
 | **Codedex** | '01-the-program.cpp' (Hello World) | ✔ |
 | **Codedex** | '02-howdy.cpp' (Hello World) | ✔ |
-| **Codedex** | '03-see-ya-later-alligator.cpp' (Hello World) | ⟳ |
-| **Codedex** | '04-ouija-board.cpp' (Hello World) | ⟳ |
-| **Codedex** | '05-sign-bunny.cpp' (Hello World) | ⟳ |
-| **Codedex** | 'bonus-compile-and-execute.cpp' (Hello World) | ⟳ |
+| **Codedex** | '03-see-ya-later-alligator.cpp' (Hello World) | ✔ |
+| **Codedex** | '04-ouija-board.cpp' (Hello World) | ✔ |
+| **Codedex** | '05-sign-bunny.cpp' (Hello World) | ✔ |
 | **Codedex** | '06-data-types' (Variables) | ➤ |
 
-This table will be update as I progress ...
+This table will update as I progress ...
 
 *Legend: ✔ Completed | ⟳ In Progress | ➤ Upcoming* 
 
