@@ -13,7 +13,13 @@ Welcome to my personal archive of C++ exercises and daily code practices. Utiliz
 | **Codedex** | '03-see-ya-later-alligator.cpp' (Hello World) | ✔ |
 | **Codedex** | '04-ouija-board.cpp' (Hello World) | ✔ |
 | **Codedex** | '05-sign-bunny.cpp' (Hello World) | ✔ |
-| **Codedex** | '06-data-types' (Variables) | ➤ |
+| **Codedex** | '07-declaration-of-independence' (Variables) | ✔ |
+| **Codedex** | '08-ipo' (Variables) | ✔ |
+| **Codedex** | '09-temperature' (Variables) | ✔ |
+| **Codedex** | '10-knighthood' (Variables) | ✔ |
+| **Codedex** | '11-month-over-month' (Variables) | ✔ |
+| **Codedex** | '12-cat-years' (Variables) | ✔ |
+| **Codedex** | '13-coin-flip' (Conditionals) | ➤ |
 
 This table will update as I progress ...
 
