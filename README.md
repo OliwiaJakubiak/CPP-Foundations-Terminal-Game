@@ -19,7 +19,12 @@ Welcome to my personal archive of C++ exercises and daily code practices. Utiliz
 | **Codedex** | '10-knighthood' (Variables) | ✔ |
 | **Codedex** | '11-month-over-month' (Variables) | ✔ |
 | **Codedex** | '12-cat-years' (Variables) | ✔ |
-| **Codedex** | '13-coin-flip' (Conditionals) | ➤ |
+| **Codedex** | '14-fever' (Conditionals) | ✔ |
+| **Codedex** | '15-levels-and-ranks' (Conditionals) | ✔ |
+| **Codedex** | '16-fortune-cookie' (Conditionals) | ✔ |
+| **Codedex** | '17-voting' (Conditionals) | ✔ |
+| **Codedex** | '18-trivia-quiz' (Conditionals) | ✔ |
+| **Codedex** | '19-enter-pin' (Loops) | ➤ |
 
 This table will update as I progress ...
 
