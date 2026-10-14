@@ -24,7 +24,11 @@ Welcome to my personal archive of C++ exercises and daily code practices. Utiliz
 | **Codedex** | '16-fortune-cookie' (Conditionals) | ✔ |
 | **Codedex** | '17-voting' (Conditionals) | ✔ |
 | **Codedex** | '18-trivia-quiz' (Conditionals) | ✔ |
-| **Codedex** | '19-enter-pin' (Loops) | ➤ |
+| **Codedex** | '20-guess-the-number' (Loops) | ✔ |
+| **Codedex** | '21-counting-sheep' (Loops) | ✔ |
+| **Codedex** | '22-99-bottles' (Loops) | ✔ |
+| **Codedex** | '23-fizz-buzz' (Loops) | ✔ |
+| **Codedex** | 'checkpoint-project' | ➤ |
 
 This table will update as I progress ...
 
