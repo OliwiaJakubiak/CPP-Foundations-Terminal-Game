@@ -28,7 +28,7 @@ Welcome to my personal archive of C++ exercises and daily code practices. Utiliz
 | **Codedex** | '21-counting-sheep' (Loops) | ✔ |
 | **Codedex** | '22-99-bottles' (Loops) | ✔ |
 | **Codedex** | '23-fizz-buzz' (Loops) | ✔ |
-| **Codedex** | 'checkpoint-project' | ➤ |
+| **Codedex** | 'checkpoint-project' | ⟳ |
 
 This table will update as I progress ...
 
