@@ -10,7 +10,14 @@ int main() {
   bool in_inventory = false;
   int current_room = 1;
   int navigation = 0;
+  int combat_answer = 0;
   int entity = 0;
+  int health = 250;
+  int turn_count = 1;
+  int entity_choice_chance = 0;
+  int entity_attack_damage = 0;
+  std::string entity_name = " ";
+  std::string entity_choice = " ";
   
   std::cout << "You have found yourself in a mysterious place\n";
   // GAME LOOP
@@ -66,6 +73,52 @@ int main() {
       if (in_combat) {
         // Combat logic
         std::cout << "In Combat\n"; // Debug
+        // Entity Name
+        if (entity == 1) {
+          entity_name = "Slime";
+        }
+        else if (entity == 2) {
+          entity_name = "Zombie";
+        }
+        else if (entity == 3) {
+          entity_name = "Wisp";
+        }
+        std::cout << "A " << entity_name << " has appeared!\nWhat would you like to do?\n";
+        // COMBAT LOOP
+        while (in_combat) {
+          // ENTITY COMBAT LOOP
+          if (turn_count > 1) {
+            if (entity_choice_chance == 1) {
+              entity_choice = "Attack";
+              std::cout << entity_name << "chose " << entity_choice << " \n";
+              // Entity attack stats 
+              if (entity == 1) {
+                entity_attack_damage = 2; // Slimes
+              }
+              else if (entity == 2) {
+                entity_attack_damage = 5; // Zombies
+              }
+              else if (entity == 3) {
+                entity_attack_damage = 7; // Wisps 
+              }
+              std::cout << "You have lost " << entity_attack_damage << "HP\n";
+              health -= entity_attack_damage; // Health variable update
+              if (health <= 0) {
+                std::cout << "Game Over :(";
+                game_running = false;
+              }
+            }
+            else if (entity_choice_chance == 2) {
+              entity_choice = "Dodge";
+            }
+          }
+          std::cout << "Turn: " << turn_count << " \n";
+          std::cout << "Current HP: " << health << " \n";
+          std::cout << "1) Attack\n 2) Shield\n 3) Heal\n 4) Escape\n 5) Check Inventory\n";
+          std::cout << "Answer: ";
+          std::cin >> combat_answer;
+          std::cout << combat_answer; // Debug
+        }
       }
       if (in_inventory) {
         // Inventory logic
