@@ -29,7 +29,9 @@ Welcome to my personal archive of C++ exercises and daily code practices. Utiliz
 | **Codedex** | '22-99-bottles' (Loops) | ✔ |
 | **Codedex** | '23-fizz-buzz' (Loops) | ✔ |
 | **Codedex** | 'checkpoint-project' | ✔ |
-| **Codedex** | '24-surivival-gear' (Vectors) | ➤ |
+| **Codedex** | '24-surivival-gear' (Vectors) | ✔ |
+| **Codedex** | '25-lemonade-stand' (Vectors) | ✔ |
+| **Codedex** | '26-order-cart' (Vectors) | ➤ |
 
 This table will update as I progress ...
 
