@@ -31,7 +31,10 @@ Welcome to my personal archive of C++ exercises and daily code practices. Utiliz
 | **Codedex** | 'checkpoint-project' | ✔ |
 | **Codedex** | '24-surivival-gear' (Vectors) | ✔ |
 | **Codedex** | '25-lemonade-stand' (Vectors) | ✔ |
-| **Codedex** | '26-order-cart' (Vectors) | ➤ |
+| **Codedex** | '26-order-cart' (Vectors) | ✔ |
+| **Codedex** | '27-roadtrip-playlist' (Vectors) | ✔ |
+| **Codedex** | '28-sum-of-even-product-of-odd' (Vectors) | ✔ |
+| **Codedex** | '29-d.r.y.' (Functions) | ➤ |
 
 This table will update as I progress ...
 
