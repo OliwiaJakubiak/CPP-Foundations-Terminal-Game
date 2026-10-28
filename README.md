@@ -34,7 +34,11 @@ Welcome to my personal archive of C++ exercises and daily code practices. Utiliz
 | **Codedex** | '26-order-cart' (Vectors) | ✔ |
 | **Codedex** | '27-roadtrip-playlist' (Vectors) | ✔ |
 | **Codedex** | '28-sum-of-even-product-of-odd' (Vectors) | ✔ |
-| **Codedex** | '29-d.r.y.' (Functions) | ➤ |
+| **Codedex** | '30-food-menu' (Functions) | ✔ |
+| **Codedex** | '31-ooo' (Functions) | ✔ |
+| **Codedex** | '32-conversions' (Functions) | ✔ |
+| **Codedex** | '33-tips-calculator' (Functions) | ✔ |
+| **Codedex** | '34-restaurants' (Classes & Objects) | ➤ |
 
 This table will update as I progress ...
 
