@@ -38,7 +38,13 @@ Welcome to my personal archive of C++ exercises and daily code practices. Utiliz
 | **Codedex** | '31-ooo' (Functions) | ✔ |
 | **Codedex** | '32-conversions' (Functions) | ✔ |
 | **Codedex** | '33-tips-calculator' (Functions) | ✔ |
-| **Codedex** | '34-restaurants' (Classes & Objects) | ➤ |
+| **Codedex** | '34-restaurants' (Classes & Objects) | ✔ |
+| **Codedex** | '35-peter-luger-steak-house' (Classes & Objects) | ✔ |
+| **Codedex** | '36-old-money-new-money' (Classes & Objects) | ✔ |
+| **Codedex** | '37-bank-accounts' (Classes & Objects) | ✔ |
+| **Codedex** | '38-classic-cars' (Classes & Objects) | ✔ |
+| **Codedex** | '39-pet-rescue' (Classes & Objects) | ✔ |
+| **Codedex** | '40-memories' (Pointers & References) | ➤ |
 
 This table will update as I progress ...
 
