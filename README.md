@@ -44,7 +44,13 @@ Welcome to my personal archive of C++ exercises and daily code practices. Utiliz
 | **Codedex** | '37-bank-accounts' (Classes & Objects) | ✔ |
 | **Codedex** | '38-classic-cars' (Classes & Objects) | ✔ |
 | **Codedex** | '39-pet-rescue' (Classes & Objects) | ✔ |
-| **Codedex** | '40-memories' (Pointers & References) | ➤ |
+| **Codedex** | '40-memories' (Pointers & References) | ✔ |
+| **Codedex** | '41-a-few-pointers' (Pointers & References) | ✔ |
+| **Codedex** | '42-dereference' (Pointers & References) | ✔ |
+| **Codedex** | '43-nullptr' (Pointers & References) | ✔ |
+| **Codedex** | '44-celebrity-names' (Pointers & References) | ✔ |
+| **Codedex** | '45-healing-potion' (Pointers & References) | ✔ |
+| **Codedex** | 'final-project | ➤ |
 
 This table will update as I progress ...
 
