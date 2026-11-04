@@ -50,7 +50,7 @@ Welcome to my personal archive of C++ exercises and daily code practices. Utiliz
 | **Codedex** | '43-nullptr' (Pointers & References) | ✔ |
 | **Codedex** | '44-celebrity-names' (Pointers & References) | ✔ |
 | **Codedex** | '45-healing-potion' (Pointers & References) | ✔ |
-| **Codedex** | 'final-project | ➤ |
+| **Codedex** | 'final-project | ⟳ |
 
 This table will update as I progress ...
 
