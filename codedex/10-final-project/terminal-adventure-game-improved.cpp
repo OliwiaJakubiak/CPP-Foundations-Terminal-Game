@@ -20,15 +20,15 @@ int rollPercent() {
 
 // -- CLASSES -- 
 
-// Navigation
+// NAVIGATION
 class Navigation {
   // Variables 
   public: 
   int current_room;
   bool starting_room; 
   int result;
-
-  // Methods
+  // METHODS
+  // Main Navigation Method  
   void navigation_input() {
     int answer;
     std::cout << "ROOM: " << current_room << "\n" << "What would you like to do?\n";
@@ -49,11 +49,17 @@ class Navigation {
       } 
     } else if (answer == 4) {
       // Check Inventory 
+      if (!starting_room) {
+        // Check Inventory 
+      } else {
+        // Invalid 
+        std::cout << "Invalid input\n";
+      }
     } else {
-      std::cout << "Invalid input\n";7
+      std::cout << "Invalid input\n";
     }
   }
-
+  // Pace Room Method 
   bool pace() {
     result = rollPercent();
     // Rooms: 1, 2 and 3
@@ -96,7 +102,11 @@ class Navigation {
       return false;
     }
   }
-
+  // Next Room Method 
+  int next_room() {
+    current_room ++;
+    return current_room;
+  }
 };
 
 int main() {
