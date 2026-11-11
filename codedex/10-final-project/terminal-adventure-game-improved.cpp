@@ -1,6 +1,7 @@
 #include <iostream>
 #include <random> // New method 
 #include <string>
+#include <vector>
 
 // -- FUNCTIONS -- 
 
@@ -20,10 +21,9 @@ int rollPercent() {
 
 // -- CLASSES -- 
 
-// NAVIGATION
+// NAVIGATION --
 class Navigation {
-  // Variables 
-  public: 
+  public: // Variables
   int current_room;
   bool starting_room; 
   int result;
@@ -36,14 +36,13 @@ class Navigation {
     std::cout << "Answer (Type corresponding number): ";
     std::cin >> answer;
     if (answer == 1) {
-      // Pace Room
-      pace(); 
+      pace(); // Pace Room 
     } else if (answer == 2) {
-      // Enter Next
+      next_room(); // Next Room 
     } else if (answer == 3) {
       // Enter Previous or Check Inventory
       if (!starting_room) {
-        // Enter Previous
+        previous_room(); // Previous Room 
       } else {
         // Check Inventory 
       } 
@@ -52,8 +51,7 @@ class Navigation {
       if (!starting_room) {
         // Check Inventory 
       } else {
-        // Invalid 
-        std::cout << "Invalid input\n";
+        std::cout << "Invalid input\n"; // Invalid
       }
     } else {
       std::cout << "Invalid input\n";
@@ -107,17 +105,47 @@ class Navigation {
     current_room ++;
     return current_room;
   }
+  // Previous Room Method
+  int previous_room() {
+    current_room --;
+    return current_room;
+  }
+  // Check Inventory Method
+};
+
+// INVENTORY --
+class Inventory {
+  private: // Variables 
+  std::vector<std::string> items;
+  public: 
+  std::vector<std::string> slots = {"", ""}; // Base Amount
+  // METHODS 
+  // Display Inventory Method
+  void display() const {
+    if (isEmpty()) { // Empty Check
+      std::cout << "Your inventory is empty.\n";
+      return; // Don't continue the display method  
+    }
+    for (std::size_t i = 0; i < slots.size(); i++) {
+      std::cout << "Slot " << i+1 << ": ";
+      if (slots[i].empty()) {
+        std::cout << "Empty\n";
+      } else {
+        std::cout << slots[i] << "\n";
+      }
+    }
+  }
+  // Empty Inventory Check Method
+  bool isEmpty() const {
+    for (std::size_t i = 0; i < slots.size(); i++) {
+      if (!slots[i].empty()) {
+        return false; // Found an item 
+      }
+    }
+    return true; // Checked every slot, all are empty 
+  }
 };
 
 int main() {
-  // Variables 
-  bool game_running = true;
-
-  // -- GAME LOOP -- 
-  while (game_running) {
-
-    // -- Room Navigation -- 
-    if (!in_combat && !in_inventory && health > 0) {
-    }
-  }
+  // Game Loop
 }
