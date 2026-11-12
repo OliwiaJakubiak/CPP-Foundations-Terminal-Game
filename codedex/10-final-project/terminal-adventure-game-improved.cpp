@@ -2,6 +2,7 @@
 #include <random> // New method 
 #include <string>
 #include <vector>
+#include <cstddef> // for std::size_t
 
 // -- FUNCTIONS -- 
 
@@ -30,23 +31,23 @@ class Navigation {
   // METHODS
   // Main Navigation Method  
   void navigation_input() {
-    int answer;
+    int answer_nav;
     std::cout << "ROOM: " << current_room << "\n" << "What would you like to do?\n";
     std::cout << "1) Pace Room\n" << "2) Enter Next Room\n" << (starting_room ? "" : "3) Enter Previous Room\n") << (starting_room ? "3) Check Inventory\n" : "4) Check Inventory\n");
     std::cout << "Answer (Type corresponding number): ";
-    std::cin >> answer;
-    if (answer == 1) {
+    std::cin >> answer_nav;
+    if (answer_nav == 1) {
       pace(); // Pace Room 
-    } else if (answer == 2) {
+    } else if (answer_nav == 2) {
       next_room(); // Next Room 
-    } else if (answer == 3) {
+    } else if (answer_nav == 3) {
       // Enter Previous or Check Inventory
       if (!starting_room) {
         previous_room(); // Previous Room 
       } else {
         // Check Inventory 
       } 
-    } else if (answer == 4) {
+    } else if (answer_nav == 4) {
       // Check Inventory 
       if (!starting_room) {
         // Check Inventory 
@@ -117,6 +118,7 @@ class Navigation {
 class Inventory {
   private: // Variables 
   std::vector<std::string> items;
+  int answer_inv;
   public: 
   std::vector<std::string> slots = {"", ""}; // Base Amount
   // METHODS 
@@ -134,6 +136,19 @@ class Inventory {
         std::cout << slots[i] << "\n";
       }
     }
+    std::cout << "Choose an option: \n";
+    std::cout << "1) Use Item\n2) Discard Item\n3) Close Inventory\n";
+    std::cout << "Answer: ";
+    std::cin >> answer_inv;
+    if (answer_inv == 1) {
+      // Use Item 
+    } else if (answer_inv == 2) {
+      // Discard Item
+    } else if ( answer_inv == 3) {
+      // Close Inventory
+    } else {
+      std::cout << "Invalid input\n";
+    }
   }
   // Empty Inventory Check Method
   bool isEmpty() const {
@@ -144,6 +159,8 @@ class Inventory {
     }
     return true; // Checked every slot, all are empty 
   }
+  // Use Item Method 
+  // Discard Item Method 
 };
 
 int main() {
