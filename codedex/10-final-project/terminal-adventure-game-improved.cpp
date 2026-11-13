@@ -4,6 +4,47 @@
 #include <vector>
 #include <cstddef> // for std::size_t
 
+// -- ENUMS AND STRUCTS -- 
+
+// Item Types 
+enum class ItemType {
+  Healing,
+  Attack,
+  Defense,
+  Escape
+};
+
+// Use Item Rule
+enum class UseRule {
+  Anytime,
+  Combat
+};
+
+// Item data 
+struct Item {
+  std::string name;
+  std::string description;
+  std::string rarity;
+  ItemType type;
+  UseRule use_rule;
+  int drop_chance;
+  int amount;
+};
+
+// -- ITEM DATA --
+
+const std::vector<Item> item_catalog = {
+  // Slime Drops 
+  {"Sticky Pebble", "Throw it at enemies to distract them", "Common", Escape, Combat, 60, 100},
+  {"Sticker Rock", "Attach it to your weapon to raise attack power", "Rare", Attack, Combat, 90, 5},
+  // Zombie Drops 
+  {"Wripped Bandage", "Wrap remains to soothe your wounds", "Common", Healing, Anytime, 50, 5},
+  {"Mottled Bone", "Use this fragile weapon once for a stronger hit", "Rare", Attack, Combat, 80, 10},
+  // Wisp Drops 
+  {"Smokey Essence", "Throw it infront of you to disorient the enemy and avoid attacks", "Common", Defense, Combat, 40, 10},
+  {"SOUL ESSENCE", "Corrupt your enemies soul.", "Rare", Attack, Combat, 41, 999}
+};
+
 // -- FUNCTIONS -- 
 
 // Returns true or false percent (Yes or no checks)
@@ -119,7 +160,7 @@ class Inventory {
   private: // Variables 
   std::vector<std::string> items;
   int answer_inv;
-  public: 
+  int item_choice;
   std::vector<std::string> slots = {"", ""}; // Base Amount
   // METHODS 
   // Display Inventory Method
@@ -141,7 +182,7 @@ class Inventory {
     std::cout << "Answer: ";
     std::cin >> answer_inv;
     if (answer_inv == 1) {
-      // Use Item 
+      use_display(); // Use Item 
     } else if (answer_inv == 2) {
       // Discard Item
     } else if ( answer_inv == 3) {
@@ -159,7 +200,21 @@ class Inventory {
     }
     return true; // Checked every slot, all are empty 
   }
-  // Use Item Method 
+  // Use Item Method (Display only - no item logic)
+  void use_display() {
+    std::cout << "Select an item (slot) to use: ";
+    std::cin >> item_choice;
+    // Check for invalid or empty
+    if (item_choice < 1 || static_cast<std::size_t>(item_choice) > slots.size()) {
+      std::cout << "Invalid slot.\n";
+      return;
+    }
+    std::size_t index = static_cast<std::size_t>(item_choice - 1); // index starts at 0 but item_choice will be from 1 - adjustment for this
+    if (slots[index].empty()) {
+      std::cout << "That slot is empty.\n";
+      return;
+    }
+  }
   // Discard Item Method 
 };
 
