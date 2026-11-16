@@ -1,5 +1,5 @@
 #include <iostream>
-#include <random> // New method 
+#include <random> // New method for % chances 
 #include <string>
 #include <vector>
 #include <cstddef> // for std::size_t
@@ -65,7 +65,6 @@ int rollPercent() {
 
 // NAVIGATION --
 class Navigation {
-  public: // Variables
   int current_room;
   bool starting_room; 
   int result;
@@ -86,12 +85,12 @@ class Navigation {
       if (!starting_room) {
         previous_room(); // Previous Room 
       } else {
-        // Check Inventory 
+        // Check Inventory  
       } 
     } else if (answer_nav == 4) {
-      // Check Inventory 
+       // Check Inventory 
       if (!starting_room) {
-        // Check Inventory 
+        // Check Inventory
       } else {
         std::cout << "Invalid input\n"; // Invalid
       }
@@ -157,18 +156,30 @@ class Navigation {
 
 // INVENTORY --
 class Inventory {
-  private: // Variables 
-  std::vector<std::string> items;
-  int answer_inv;
-  int item_choice;
-  std::vector<std::string> slots = {"", ""}; // Base Amount
-  // METHODS 
-  // Display Inventory Method
-  void display() const {
+private:
+  // Variables 
+  std::vector<Item> slots = {Item{}, Item{}}; // Base Amount
+  // -- 
+  // EMPTY INV CHECK METHOD
+  bool isEmpty() const {
+    for (std::size_t i = 0; i < slots.size(); i++) {
+      if (!slots[i].empty()) {
+        return false; // Found an item 
+      }
+    }
+    return true; // Checked every slot, all are empty 
+  }
+public:  
+  // DISPLAY INV METHOD 
+  void display_inventory() {
+    // Variables 
+    int answer_inv;
+    // --
     if (isEmpty()) { // Empty Check
       std::cout << "Your inventory is empty.\n";
       return; // Don't continue the display method  
     }
+    // Showing the slots
     for (std::size_t i = 0; i < slots.size(); i++) {
       std::cout << "Slot " << i+1 << ": ";
       if (slots[i].empty()) {
@@ -177,6 +188,7 @@ class Inventory {
         std::cout << slots[i] << "\n";
       }
     }
+    // Navigation
     std::cout << "Choose an option: \n";
     std::cout << "1) Use Item\n2) Discard Item\n3) Close Inventory\n";
     std::cout << "Answer: ";
@@ -186,36 +198,56 @@ class Inventory {
     } else if (answer_inv == 2) {
       // Discard Item
     } else if ( answer_inv == 3) {
-      // Close Inventory
+      return; // Close Inventory 
     } else {
       std::cout << "Invalid input\n";
     }
   }
-  // Empty Inventory Check Method
-  bool isEmpty() const {
-    for (std::size_t i = 0; i < slots.size(); i++) {
-      if (!slots[i].empty()) {
-        return false; // Found an item 
-      }
-    }
-    return true; // Checked every slot, all are empty 
-  }
-  // Use Item Method (Display only - no item logic)
-  void use_display() {
+  // USE ITEM METHOD (Display only - no item logic) 
+  int use_display() {
+    // Variables 
+    int choice;
+    // -- 
     std::cout << "Select an item (slot) to use: ";
-    std::cin >> item_choice;
+    std::cin >> choice;
     // Check for invalid or empty
-    if (item_choice < 1 || static_cast<std::size_t>(item_choice) > slots.size()) {
+    if (choice < 1 || static_cast<std::size_t>(choice) > slots.size()) {
       std::cout << "Invalid slot.\n";
-      return;
+      return 0;
     }
-    std::size_t index = static_cast<std::size_t>(item_choice - 1); // index starts at 0 but item_choice will be from 1 - adjustment for this
-    if (slots[index].empty()) {
+    if (slots[choice - 1].name.empty()) {
       std::cout << "That slot is empty.\n";
-      return;
+      return 0;
+    }
+    return choice;
+  }
+  // Item look up 
+  const Item* get_item(int slot) const {
+    if (slot < 1 || static_cast<std::size_t>(slot) > slots.size()) {
+      return nullptr;
+    }
+    return &slots[slot - 1];
+  }
+  // DISCARD ITEM METHOD (Display only - no item logic)
+};
+
+// PLAYER --
+class Player {
+  // Variables 
+  bool inCombat = false;
+  // Base Stats 
+  int health = 50;
+  int attack = 5;
+  int crit_attack = 7;
+  int shield = 2;
+  Inventory inventory; // Inventory object
+  // METHODS 
+  // Use item logic
+  void use_item() {
+    if (!inCombat) { // Heal only 
+      if (inventory.item_choice == )
     }
   }
-  // Discard Item Method 
 };
 
 int main() {
