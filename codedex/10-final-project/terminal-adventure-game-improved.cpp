@@ -35,14 +35,14 @@ struct Item {
 
 const std::vector<Item> item_catalog = {
   // Slime Drops 
-  {"Sticky Pebble", "Throw it at enemies to distract them", "Common", Escape, Combat, 60, 100},
-  {"Sticker Rock", "Attach it to your weapon to raise attack power", "Rare", Attack, Combat, 90, 5},
+  {"Sticky Pebble", "Throw it at enemies to distract them", "Common", ItemType::Escape, UseRule::Combat, 60, 100},
+  {"Sticker Rock", "Attach it to your weapon to raise attack power", "Rare", ItemType::Attack, UseRule::Combat, 90, 5},
   // Zombie Drops 
-  {"Wripped Bandage", "Wrap remains to soothe your wounds", "Common", Healing, Anytime, 50, 5},
-  {"Mottled Bone", "Use this fragile weapon once for a stronger hit", "Rare", Attack, Combat, 80, 10},
+  {"Wripped Bandage", "Wrap remains to soothe your wounds", "Common", ItemType::Healing, UseRule::Anytime, 50, 5},
+  {"Mottled Bone", "Use this fragile weapon once for a stronger hit", "Rare", ItemType::Attack, UseRule::Combat, 80, 10},
   // Wisp Drops 
-  {"Smokey Essence", "Throw it infront of you to disorient the enemy and avoid attacks", "Common", Defense, Combat, 40, 10},
-  {"SOUL ESSENCE", "Corrupt your enemies soul.", "Rare", Attack, Combat, 41, 999}
+  {"Smokey Essence", "Throw it infront of you to disorient the enemy and avoid attacks", "Common", ItemType::Defense, UseRule::Combat, 40, 10},
+  {"SOUL ESSENCE", "Corrupt your enemies soul.", "Rare", ItemType::Attack, UseRule::Combat, 41, 999}
 };
 
 // -- FUNCTIONS -- 
@@ -163,7 +163,7 @@ private:
   // EMPTY INV CHECK METHOD
   bool isEmpty() const {
     for (std::size_t i = 0; i < slots.size(); i++) {
-      if (!slots[i].empty()) {
+      if (!slots[i].name.empty()) {
         return false; // Found an item 
       }
     }
@@ -182,10 +182,10 @@ public:
     // Showing the slots
     for (std::size_t i = 0; i < slots.size(); i++) {
       std::cout << "Slot " << i+1 << ": ";
-      if (slots[i].empty()) {
+      if (slots[i].name.empty()) {
         std::cout << "Empty\n";
       } else {
-        std::cout << slots[i] << "\n";
+        std::cout << slots[i].name << "\n";
       }
     }
     // Navigation
@@ -221,7 +221,7 @@ public:
     }
     return choice;
   }
-  // Item look up 
+  // Item look up function called "get_item"
   const Item* get_item(int slot) const {
     if (slot < 1 || static_cast<std::size_t>(slot) > slots.size()) {
       return nullptr;
@@ -229,24 +229,53 @@ public:
     return &slots[slot - 1];
   }
   // DISCARD ITEM METHOD (Display only - no item logic)
+  // SLOT UPGRADE METHOD 
+  void add_slots(std::size_t count) {
+    slots.resize(slots.size() + count);
+  }
 };
 
 // PLAYER --
 class Player {
-  // Variables 
+private: 
   bool inCombat = false;
+  Inventory inventory; // Inventory object
+public: 
   // Base Stats 
   int health = 50;
   int attack = 5;
   int crit_attack = 7;
   int shield = 2;
-  Inventory inventory; // Inventory object
+  int level = 1;
   // METHODS 
   // Use item logic
   void use_item() {
-    if (!inCombat) { // Heal only 
-      if (inventory.item_choice == )
+    // Call Inventory's use display 
+    int slot = inventory.use_display();
+    if (slot == 0) {
+      return; // Invalid or empty selection 
     }
+    // Check whether look up successful
+    const Item* item = inventory.get_item(slot);
+    if (item == nullptr) {
+      return;
+    }
+    // Check in combat or not
+    if (!inCombat && item->type != ItemType::Healing) {
+      std::cout << "You can only use healing items outside combat.\n";
+      return;
+    }
+    // Apply the item's effects
+    if (item->type == ItemType::Healing) {
+      health += item->amount;
+      std::cout << "You healed for " << item->amount << ".\n";
+    }
+    // Arrack, Defense etc effects here 
+  }
+  void level_up() {
+    level++;
+    // if first boss defeated (add more checks later) 
+    inventory.add_slots(3); // Call the add slots method from Inventory class using inventory object
   }
 };
 
