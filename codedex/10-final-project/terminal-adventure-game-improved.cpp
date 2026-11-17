@@ -33,7 +33,7 @@ struct Item {
 
 // -- ITEM DATA --
 
-const std::vector<Item> item_catalog = {
+const std::vector<Item> item_catalog = { // const so code cannot change it
   // Slime Drops 
   {"Sticky Pebble", "Throw it at enemies to distract them", "Common", ItemType::Escape, UseRule::Combat, 60, 100},
   {"Sticker Rock", "Attach it to your weapon to raise attack power", "Rare", ItemType::Attack, UseRule::Combat, 90, 5},
@@ -63,14 +63,164 @@ int rollPercent() {
 
 // -- CLASSES -- 
 
+// INVENTORY --
+class Inventory {
+private:
+  // Variables 
+  std::vector<Item> slots = {Item{}, Item{}}; // Base Amount
+  // -- 
+  // EMPTY INV CHECK METHOD
+  bool isEmpty() const {
+    for (std::size_t i = 0; i < slots.size(); i++) {
+      if (!slots[i].name.empty()) {
+        return false; // Found an item 
+      }
+    }
+    return true; // Checked every slot, all are empty 
+  }
+public:  
+  // DISPLAY INV METHOD 
+  int display_inventory() {
+    // Variables 
+    int answer_inv;
+    // --
+    if (isEmpty()) { // Empty Check
+      std::cout << "Your inventory is empty.\n";
+      return 0; // Don't continue the display method  
+    }
+    // Showing the slots
+    for (std::size_t i = 0; i < slots.size(); i++) {
+      std::cout << "Slot " << i+1 << ": ";
+      if (slots[i].name.empty()) {
+        std::cout << "Empty\n";
+      } else {
+        std::cout << slots[i].name << "\n";
+      }
+    }
+    // Navigation
+    std::cout << "Choose an option: \n";
+    std::cout << "1) Use Item\n2) Discard Item\n3) Close Inventory\n";
+    std::cout << "Answer: ";
+    std::cin >> answer_inv;
+    if (answer_inv == 1) {
+      return use_display(); // Use Item 
+    } else if (answer_inv == 2) {
+      discard_item(); // Discard Item
+      return 0;
+    } else if ( answer_inv == 3) {
+      return 0; // Close Inventory 
+    } else {
+      std::cout << "Invalid input\n";
+      return 0;
+    }
+  }
+  // USE ITEM METHOD (Display only - no item logic) 
+  int use_display() {
+    // Variables 
+    int use_choice;
+    // -- 
+    std::cout << "Select an item (slot) to use: ";
+    std::cin >> use_choice;
+    // Check for invalid or empty
+    if (use_choice < 1 || static_cast<std::size_t>(use_choice) > slots.size()) {
+      std::cout << "Invalid slot.\n";
+      return 0;
+    }
+    if (slots[use_choice - 1].name.empty()) {
+      std::cout << "That slot is empty.\n";
+      return 0;
+    }
+    return use_choice;
+  }
+  // Item look up function called "get_item"
+  const Item* get_item(int slot) const {
+    if (slot < 1 || static_cast<std::size_t>(slot) > slots.size()) {
+      return nullptr;
+    }
+    return &slots[slot - 1];
+  }
+  // DISCARD ITEM METHOD
+  void discard_item() {
+    // Variables 
+    int discard_choice;
+    // -- 
+    std::cout << "Select an item to discard: ";
+    std::cin >> discard_choice;
+    // Check for invalid or empty
+    if (discard_choice < 1 || static_cast<std::size_t>(discard_choice) > slots.size()) {
+      std::cout << "Invalid slot.\n";
+      return;
+    }
+    if (slots[discard_choice - 1].name.empty()) {
+      std::cout << "That slot is already empty.\n";
+      return;
+    }
+    // Actually discard 
+    std::cout << "Discarded: " << slots[discard_choice - 1].name << ".\n";
+    slots[discard_choice - 1] = Item{};
+  }
+  // SLOT UPGRADE METHOD 
+  void add_slots(std::size_t count) {
+    slots.resize(slots.size() + count); // count is the number that is chosen by player class 
+  }
+};
+
+// PLAYER --
+class Player {
+private: 
+  bool inCombat = false;
+  Inventory inventory; // Inventory object
+public: 
+  // Base Stats 
+  int health = 50;
+  int attack = 5;
+  int crit_attack = 7;
+  int shield = 2;
+  int level = 1;
+  // --  
+  // CHECK INVENTORY METHOD
+  void check_inventory() {
+    int slot = inventory.display_inventory(); // if player chooses use item, return slot value is stored otherwise just display is called
+    if (slot != 0) {
+      use_item(slot);
+    } 
+  }
+  // USE ITEM METHOD 
+  void use_item(int slot) {
+    // Check whether look up successful
+    const Item* item = inventory.get_item(slot);
+    if (item == nullptr) {
+      return;
+    }
+    // Check in combat or not
+    if (!inCombat && item->type != ItemType::Healing) {
+      std::cout << "You can only use healing items outside combat.\n";
+      return;
+    }
+    // Apply the item's effects
+    if (item->type == ItemType::Healing) {
+      health += item->amount;
+      std::cout << "You healed for " << item->amount << ".\n";
+    }
+    // Attack, Defence etc effects here 
+  }
+  // LEVEL UP METHOD 
+  void level_up() {
+    level++;
+    // if first boss defeated (add more checks later) 
+    inventory.add_slots(3); // Call the add slots method from Inventory class using inventory object
+  }
+};
+
 // NAVIGATION --
 class Navigation {
-  int current_room;
-  bool starting_room; 
-  int result;
-  // METHODS
-  // Main Navigation Method  
-  void navigation_input() {
+private: 
+  bool starting_room = true; 
+public: 
+  int current_room = 1;
+  // -- 
+  // MAIN NAVIGATION METHOD
+  void navigation_input(Player& player) {
     int answer_nav;
     std::cout << "ROOM: " << current_room << "\n" << "What would you like to do?\n";
     std::cout << "1) Pace Room\n" << "2) Enter Next Room\n" << (starting_room ? "" : "3) Enter Previous Room\n") << (starting_room ? "3) Check Inventory\n" : "4) Check Inventory\n");
@@ -85,12 +235,12 @@ class Navigation {
       if (!starting_room) {
         previous_room(); // Previous Room 
       } else {
-        // Check Inventory  
+        player.check_inventory(); // Check Inventory   
       } 
     } else if (answer_nav == 4) {
-       // Check Inventory 
+       player.check_inventory(); // Check Inventory 
       if (!starting_room) {
-        // Check Inventory
+        player.check_inventory(); // Check Inventory
       } else {
         std::cout << "Invalid input\n"; // Invalid
       }
@@ -98,9 +248,9 @@ class Navigation {
       std::cout << "Invalid input\n";
     }
   }
-  // Pace Room Method 
+  // PACE ROOM METHOD
   bool pace() {
-    result = rollPercent();
+    int result = rollPercent();
     // Rooms: 1, 2 and 3
     if (current_room >= 1 && current_room <= 3) {
       if (result <= 80) { // 80% Slime (1-80)
@@ -141,141 +291,15 @@ class Navigation {
       return false;
     }
   }
-  // Next Room Method 
+  // NEXT ROOM METHOD
   int next_room() {
     current_room ++;
     return current_room;
   }
-  // Previous Room Method
+  // PREVIOUS ROOM METHOD
   int previous_room() {
     current_room --;
     return current_room;
-  }
-  // Check Inventory Method
-};
-
-// INVENTORY --
-class Inventory {
-private:
-  // Variables 
-  std::vector<Item> slots = {Item{}, Item{}}; // Base Amount
-  // -- 
-  // EMPTY INV CHECK METHOD
-  bool isEmpty() const {
-    for (std::size_t i = 0; i < slots.size(); i++) {
-      if (!slots[i].name.empty()) {
-        return false; // Found an item 
-      }
-    }
-    return true; // Checked every slot, all are empty 
-  }
-public:  
-  // DISPLAY INV METHOD 
-  void display_inventory() {
-    // Variables 
-    int answer_inv;
-    // --
-    if (isEmpty()) { // Empty Check
-      std::cout << "Your inventory is empty.\n";
-      return; // Don't continue the display method  
-    }
-    // Showing the slots
-    for (std::size_t i = 0; i < slots.size(); i++) {
-      std::cout << "Slot " << i+1 << ": ";
-      if (slots[i].name.empty()) {
-        std::cout << "Empty\n";
-      } else {
-        std::cout << slots[i].name << "\n";
-      }
-    }
-    // Navigation
-    std::cout << "Choose an option: \n";
-    std::cout << "1) Use Item\n2) Discard Item\n3) Close Inventory\n";
-    std::cout << "Answer: ";
-    std::cin >> answer_inv;
-    if (answer_inv == 1) {
-      use_display(); // Use Item 
-    } else if (answer_inv == 2) {
-      // Discard Item
-    } else if ( answer_inv == 3) {
-      return; // Close Inventory 
-    } else {
-      std::cout << "Invalid input\n";
-    }
-  }
-  // USE ITEM METHOD (Display only - no item logic) 
-  int use_display() {
-    // Variables 
-    int choice;
-    // -- 
-    std::cout << "Select an item (slot) to use: ";
-    std::cin >> choice;
-    // Check for invalid or empty
-    if (choice < 1 || static_cast<std::size_t>(choice) > slots.size()) {
-      std::cout << "Invalid slot.\n";
-      return 0;
-    }
-    if (slots[choice - 1].name.empty()) {
-      std::cout << "That slot is empty.\n";
-      return 0;
-    }
-    return choice;
-  }
-  // Item look up function called "get_item"
-  const Item* get_item(int slot) const {
-    if (slot < 1 || static_cast<std::size_t>(slot) > slots.size()) {
-      return nullptr;
-    }
-    return &slots[slot - 1];
-  }
-  // DISCARD ITEM METHOD (Display only - no item logic)
-  // SLOT UPGRADE METHOD 
-  void add_slots(std::size_t count) {
-    slots.resize(slots.size() + count);
-  }
-};
-
-// PLAYER --
-class Player {
-private: 
-  bool inCombat = false;
-  Inventory inventory; // Inventory object
-public: 
-  // Base Stats 
-  int health = 50;
-  int attack = 5;
-  int crit_attack = 7;
-  int shield = 2;
-  int level = 1;
-  // METHODS 
-  // Use item logic
-  void use_item() {
-    // Call Inventory's use display 
-    int slot = inventory.use_display();
-    if (slot == 0) {
-      return; // Invalid or empty selection 
-    }
-    // Check whether look up successful
-    const Item* item = inventory.get_item(slot);
-    if (item == nullptr) {
-      return;
-    }
-    // Check in combat or not
-    if (!inCombat && item->type != ItemType::Healing) {
-      std::cout << "You can only use healing items outside combat.\n";
-      return;
-    }
-    // Apply the item's effects
-    if (item->type == ItemType::Healing) {
-      health += item->amount;
-      std::cout << "You healed for " << item->amount << ".\n";
-    }
-    // Arrack, Defense etc effects here 
-  }
-  void level_up() {
-    level++;
-    // if first boss defeated (add more checks later) 
-    inventory.add_slots(3); // Call the add slots method from Inventory class using inventory object
   }
 };
 
