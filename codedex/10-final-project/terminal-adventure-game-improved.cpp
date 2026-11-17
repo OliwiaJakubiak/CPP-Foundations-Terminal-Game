@@ -303,6 +303,8 @@ public:
   }
 };
 
+// COMBAT LOGIC HERE
+
 int main() {
   // Game Loop
 }
