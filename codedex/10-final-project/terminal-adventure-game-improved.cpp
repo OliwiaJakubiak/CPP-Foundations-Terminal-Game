@@ -20,15 +20,50 @@ enum class UseRule {
   Combat
 };
 
+// Combat Type 
+enum class CombatType {
+  Normal,
+  MiniBoss,
+  MainBoss,
+  SecretBoss
+};
+
+// Encounter Type
+enum class Encounter {
+  None,
+  Slime,
+  Zombie,
+  Wisp
+};
+
 // Item data 
 struct Item {
   std::string name;
   std::string description;
   std::string rarity;
+  // Rules 
   ItemType type;
   UseRule use_rule;
+  // Values
   int drop_chance;
   int amount;
+};
+
+// Enemy Data
+struct Enemy {
+  std::string name;
+  int health;
+  int attack;
+  int crit_attack;
+  // Rates
+  int ambush_chance;
+  int dodge_chance;
+  int crit_chance;
+  // Player Rates 
+  int Pcrit_chance;
+  int Pescape_chance;
+  CombatType type;
+  Encounter random_encounter;
 };
 
 // -- ITEM DATA --
@@ -43,6 +78,20 @@ const std::vector<Item> item_catalog = { // const so code cannot change it
   // Wisp Drops 
   {"Smokey Essence", "Throw it infront of you to disorient the enemy and avoid attacks", "Common", ItemType::Defense, UseRule::Combat, 40, 10},
   {"SOUL ESSENCE", "Corrupt your enemies soul.", "Rare", ItemType::Attack, UseRule::Combat, 41, 999}
+};
+
+// -- ENEMY DATA -- 
+const std::vector<Enemy> enemy_list = {
+  // Normal Enemies 
+  {"Slime", 7, 5, 10, 30, 0, 10, 70, 100, CombatType::Normal, Encounter::Slime},
+  {"Zombie", 15, 20, 25, 50, 10, 30, 50, 80, CombatType::Normal, Encounter::Zombie},
+  {"Wisp", 35, 30, 40, 50, 30, 50, 50, 30, CombatType::Normal, Encounter::Wisp},
+  // Bosses
+  {"Mutated Slime", 70, 10, 15, 0, 0, 10, 70, 0, CombatType::MiniBoss, Encounter::None},
+  {"Zombie Soldier", 130, 20, 30, 0, 20, 30, 50, 0, CombatType::MiniBoss, Encounter::None},
+  {"Wospo", 200, 10, 40, 0, 30, 30, 30, 0, CombatType::MainBoss, Encounter::None},
+  // Secret boss
+  {"SL00MP13", 300, 30, 50, 0, 10, 50, 50, 0, CombatType::SecretBoss, Encounter::None}
 };
 
 // -- FUNCTIONS -- 
@@ -60,6 +109,20 @@ int rollPercent() {
   std::uniform_int_distribution<int> roll(1, 100);
   return roll(engine);
 } 
+
+// Enemy look up 
+const Enemy* get_enemy(Encounter encounter) {
+  if (encounter == Encounter::None) {
+    return nullptr; // If encounter type is none return
+  }
+  // Check through enemy_list to find enemy
+  for (const Enemy& enemy : enemy_list) { 
+    if (enemy.random_encounter == encounter) {
+      return &enemy; // Found matching enemy
+    }
+  }
+  return nullptr // No matching enemy
+}
 
 // -- CLASSES -- 
 
@@ -249,46 +312,46 @@ public:
     }
   }
   // PACE ROOM METHOD
-  bool pace() {
+  Encounter pace() {
     int result = rollPercent();
     // Rooms: 1, 2 and 3
     if (current_room >= 1 && current_room <= 3) {
       if (result <= 80) { // 80% Slime (1-80)
         std::cout << "A slime appeared!\n";
-        return true;
+        return Encounter::Slime;
       } else { // 20% Nothing (81-100)
         std::cout << "Nothing appeared.\n";
-        return false;
+        return Encounter::None;
       }
     // Rooms: 4, 5 and 6 
     } else if (current_room >= 4 && current_room <= 6) {
       if (result <= 50) { // 50% Slime (1-50)
         std::cout << "A slime appeared!\n";
-        return true;
+        return Encounter::Slime;
       } else if (result <= 80) { // 30% Zombie (51-80) 
         std::cout << "A zombie appeared!\n";
-        return true;
+        return Encounter::Zombie;
       } else { // 20% Nothing (81-100)
         std::cout << "Nothing appeared.\n";
-        return false;
+        return Encounter::None;
       }
     // Rooms: 7, 8, 9 and 10
     } else if (current_room >= 7 && current_room <= 10) {
       if (result <= 40) { // 40% Slime (1-40)
         std::cout << "A slime appeared!\n";
-        return true;
+        return Encounter::Slime;
       } else if (result <= 70) { // 30% Zombie (41-70) 
         std::cout << "A zombie appeared!\n";
-        return true;
+        return Encounter::Zombie;
       } else if (result <= 80) { // 10% Wisp (71-80)
         std::cout << "A wisp appeared!\n";
-        return true;
+        return Encounter::Wisp;
       } else { // 20% Nothing (81-100)
         std::cout << "Nothing appeared.\n";
-        return false;
+        return Encounter::None;
       }
     } else {
-      return false;
+      return Encounter::None;
     }
   }
   // NEXT ROOM METHOD
