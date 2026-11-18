@@ -121,7 +121,7 @@ const Enemy* get_enemy(Encounter encounter) {
       return &enemy; // Found matching enemy
     }
   }
-  return nullptr // No matching enemy
+  return nullptr; // No matching enemy
 }
 
 // -- CLASSES -- 
@@ -272,7 +272,7 @@ public:
       defense += item->amount;
       std::cout << "You raised your shields defense to " << defense << ".\n";
       // REMEMBER TO RESET AFTER TURN ENDS HERE
-    } else if (item->type == ItemType::Escpae) {
+    } else if (item->type == ItemType::Escape) {
       // ESCAPE LOGIC HERE % BASED 
     }
   }
@@ -290,13 +290,13 @@ private:
   int combat_answer;
   Enemy enemy; // Current enemy only (make object instance)
 public: 
-  int turn_count = 1;
+  int round_count = 1;
   // -- 
   // Using the chosen enemy from nav, copy it into this combat's enemy object
   Combat(const Enemy& starting_enemy) : enemy(starting_enemy) {}
   // COMBAT OPTIONS METHOD
   void combat_options(Player& player) {
-    std::cout << "Turn: " << turn_count << ".\n";
+    std::cout << "Round: " << round_count << ".\n";
     std::cout << "Current HP: " << player.health << ".\n";
     std::cout << "Current " << enemy.name << " HP: " << enemy.health << ".\n";
     std::cout << "1) Attack\n 2) Shield\n 3) Check Inventory\n 4) Escape\n";
@@ -315,9 +315,27 @@ public:
       std::cout << "Invalid input.";
     }
   }
+  // TURN ALTERNATE METHOD 
+  void run(Player& player) {
+    while (player.health > 0 && enemy.health > 0) {
+      std::cout << "\nPlayer turn: " << round_count << "\n";
+      combat_options(player);
+      // If the player dead or defeated the enemy, skip enemy's turn
+      if (player.health <= 0 || enemy.health <= 0) {
+        break;
+      }
+      std::cout << "\nEnemy turn\n";
+      enemy_turn(player); 
+      round_count++;
+    }
+  }
   // ATTACK METHOD
+  
   // SHIELD METHOD 
   // ESCAPE METHOD 
+  // ENEMY'S OPTIONS METHOD
+  void enemy_turn() {
+  }
 };
 
 // NAVIGATION --
@@ -340,7 +358,7 @@ public:
         const Enemy* found = get_enemy(encounter);
         if (found != nullptr) {
           Combat combat(*found); // Make Combat object using found enemy
-          combat.combat_options(player); // Show the combat options once (change this later)
+          combat.run(player); // Start the loop 
         }
       }
     } else if (answer_nav == 2) {
