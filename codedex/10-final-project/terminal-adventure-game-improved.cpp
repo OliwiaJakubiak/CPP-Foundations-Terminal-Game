@@ -195,7 +195,7 @@ public:
     }
     return use_choice;
   }
-  // Item look up function called "get_item"
+  // Item look up function 
   const Item* get_item(int slot) const {
     if (slot < 1 || static_cast<std::size_t>(slot) > slots.size()) {
       return nullptr;
@@ -238,7 +238,7 @@ public:
   int health = 50;
   int attack = 5;
   int crit_attack = 7;
-  int shield = 2;
+  int defense = 2;
   int level = 1;
   // --  
   // CHECK INVENTORY METHOD
@@ -264,8 +264,17 @@ public:
     if (item->type == ItemType::Healing) {
       health += item->amount;
       std::cout << "You healed for " << item->amount << ".\n";
+    } else if (item->type == ItemType::Attack) {
+      attack += item->amount;
+      std::cout << "You raised your attack to " << attack << ".\n";
+      // REMEMBER TO RESET AFTER TURN ENDS HERE
+    } else if (item->type == ItemType::Defense) {
+      defense += item->amount;
+      std::cout << "You raised your shields defense to " << defense << ".\n";
+      // REMEMBER TO RESET AFTER TURN ENDS HERE
+    } else if (item->type == ItemType::Escpae) {
+      // ESCAPE LOGIC HERE % BASED 
     }
-    // Attack, Defence etc effects here 
   }
   // LEVEL UP METHOD 
   void level_up() {
@@ -273,6 +282,42 @@ public:
     // if first boss defeated (add more checks later) 
     inventory.add_slots(3); // Call the add slots method from Inventory class using inventory object
   }
+};
+
+// COMBAT --
+class Combat {
+private: 
+  int combat_answer;
+  Enemy enemy; // Current enemy only (make object instance)
+public: 
+  int turn_count = 1;
+  // -- 
+  // Using the chosen enemy from nav, copy it into this combat's enemy object
+  Combat(const Enemy& starting_enemy) : enemy(starting_enemy) {}
+  // COMBAT OPTIONS METHOD
+  void combat_options(Player& player) {
+    std::cout << "Turn: " << turn_count << ".\n";
+    std::cout << "Current HP: " << player.health << ".\n";
+    std::cout << "Current " << enemy.name << " HP: " << enemy.health << ".\n";
+    std::cout << "1) Attack\n 2) Shield\n 3) Check Inventory\n 4) Escape\n";
+    std::cout << "Answer: ";
+    std::cin >> combat_answer;
+    // Options 
+    if (combat_answer == 1) {
+      // Attack
+    } else if (combat_answer == 2) {
+      // Shield
+    } else if (combat_answer == 3) {
+      player.check_inventory();
+    } else if (combat_answer == 4) {
+      // Escape 
+    } else {
+      std::cout << "Invalid input.";
+    }
+  }
+  // ATTACK METHOD
+  // SHIELD METHOD 
+  // ESCAPE METHOD 
 };
 
 // NAVIGATION --
@@ -290,7 +335,14 @@ public:
     std::cout << "Answer (Type corresponding number): ";
     std::cin >> answer_nav;
     if (answer_nav == 1) {
-      pace(); // Pace Room 
+      Encounter encounter = pace(); // Pace Room 
+      if (encounter != Encounter::None) {
+        const Enemy* found = get_enemy(encounter);
+        if (found != nullptr) {
+          Combat combat(*found); // Make Combat object using found enemy
+          combat.combat_options(player); // Show the combat options once (change this later)
+        }
+      }
     } else if (answer_nav == 2) {
       next_room(); // Next Room 
     } else if (answer_nav == 3) {
@@ -365,8 +417,6 @@ public:
     return current_room;
   }
 };
-
-// COMBAT LOGIC HERE
 
 int main() {
   // Game Loop
