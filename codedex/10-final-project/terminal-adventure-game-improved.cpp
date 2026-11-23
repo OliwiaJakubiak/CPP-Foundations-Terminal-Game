@@ -250,6 +250,36 @@ public:
   void add_slots(std::size_t count) {
     slots.resize(slots.size() + count); // count is the number that is chosen by player class 
   }
+  // ADD LOOT METHOD
+  bool add_loot(const Item& item) {
+    // Use the first empty slot 
+    for (std::size_t i = 0; i < slots.size(); i++) {
+      if (slots[i].name.empty()) {
+        slots[i] = item;
+        std::cout << "Added " << item.name << " to inventory slot " << i+1 << ".\n";
+        return true;
+      }
+    }
+    // If there are no empty slots
+    std::cout << "Inventory full! Choose a slot to replace, or 0 to skip:\n";
+    for (std::size_t i = 0; i < slots.size(); i++) {
+      std::cout << i+1 << ") " << slots[i].name << "\n";
+    }
+    int choice ;
+    std::cout << "Choice: ";
+    std::cin >> choice;
+    if (choice == 0) {
+      std::cout << "Loot abandoned.\n";
+      return false;
+    }
+    if (choice < 1 || static_cast<std::size_t>(choice) > slots.size()) {
+      std::cout << "Invalid slot. Loot abandoned.\n";
+      return false;
+    }
+    std::cout << "Replaced " << slots[choice - 1].name << " with " << item.name << ".\n";
+    slots[choice - 1] = item;
+    return true;
+  } 
 };
 
 // PLAYER --
@@ -305,6 +335,10 @@ public:
     level++;
     // if first boss defeated (add more checks later) 
     inventory.add_slots(3); // Call the add slots method from Inventory class using inventory object
+  }
+  // ADD ITEM WRAPPER METHOD (so can be accessed from combat)
+  void add_loot(const Item& item) {
+    inventory.add_loot(item);
   }
 };
 
@@ -412,6 +446,14 @@ public:
       std::size_t item_index = chance(table->rare_chance) ? table->rare_item : table->common_item;
       const Item& item = item_catalog[item_index];
       std::cout << enemy.name << " dropped: " << item.name << "\n";
+      player.add_loot(item);
+      return;
+    } else if (enemy.type == CombatType::MiniBoss) {
+      std::cout << "You have received a door key!\n";
+    } else if (enemy.type == CombatType::MainBoss) {
+      std::cout << "You have defeated the main boss!\n";
+    } else if (enemy.type == CombatType::SecretBoss) {
+      std::cout << "You have defeated the secret boss!\n";
     }
   }
 };
