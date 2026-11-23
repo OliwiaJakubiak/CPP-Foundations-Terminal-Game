@@ -45,7 +45,6 @@ struct Item {
   ItemType type;
   UseRule use_rule;
   // Values
-  int drop_chance;
   int amount;
 };
 
@@ -66,18 +65,26 @@ struct Enemy {
   Encounter random_encounter;
 };
 
+struct LootTable {
+  Encounter enemy;
+  int drop_chance; // Chance that any item drops 
+  int rare_chance; // Chance that rare item drops (if an item drops)
+  std::size_t common_item; // Index into item_catalog 
+  std::size_t rare_item; // Index into item_catalog 
+};
+
 // -- ITEM DATA --
 
 const std::vector<Item> item_catalog = { // const so code cannot change it
   // Slime Drops 
-  {"Sticky Pebble", "Throw it at enemies to distract them", "Common", ItemType::Escape, UseRule::Combat, 60, 100},
-  {"Sticker Rock", "Attach it to your weapon to raise attack power", "Rare", ItemType::Attack, UseRule::Combat, 90, 5},
+  {"Sticky Pebble", "Throw it at enemies to distract them", "Common", ItemType::Escape, UseRule::Combat, 100},
+  {"Sticker Rock", "Attach it to your weapon to raise attack power", "Rare", ItemType::Attack, UseRule::Combat, 5},
   // Zombie Drops 
-  {"Wripped Bandage", "Wrap remains to soothe your wounds", "Common", ItemType::Healing, UseRule::Anytime, 50, 5},
-  {"Mottled Bone", "Use this fragile weapon once for a stronger hit", "Rare", ItemType::Attack, UseRule::Combat, 80, 10},
+  {"Wripped Bandage", "Wrap remains to soothe your wounds", "Common", ItemType::Healing, UseRule::Anytime, 5},
+  {"Mottled Bone", "Use this fragile weapon once for a stronger hit", "Rare", ItemType::Attack, UseRule::Combat, 10},
   // Wisp Drops 
-  {"Smokey Essence", "Throw it infront of you to disorient the enemy and avoid attacks", "Common", ItemType::Defense, UseRule::Combat, 40, 10},
-  {"SOUL ESSENCE", "Corrupt your enemies soul.", "Rare", ItemType::Attack, UseRule::Combat, 41, 999}
+  {"Smokey Essence", "Throw it infront of you to disorient the enemy and avoid attacks", "Common", ItemType::Defense, UseRule::Combat, 10},
+  {"SOUL ESSENCE", "Corrupt your enemies soul.", "Rare", ItemType::Attack, UseRule::Combat, 999}
 };
 
 // -- ENEMY DATA -- 
@@ -92,6 +99,13 @@ const std::vector<Enemy> enemy_list = {
   {"Wospo", 200, 10, 40, 0, 30, 30, 30, 0, CombatType::MainBoss, Encounter::None},
   // Secret boss
   {"SL00MP13", 300, 30, 50, 0, 10, 50, 50, 0, CombatType::SecretBoss, Encounter::None}
+};
+
+// -- LOOT TABLE DATA --
+const std::vector<LootTable> loot_tables = {
+  {Encounter::Slime, 90, 30, 0, 1},
+  {Encounter::Zombie, 80, 30, 2, 3},
+  {Encounter::Wisp, 41, 1, 4, 5}
 };
 
 // -- FUNCTIONS -- 
@@ -122,6 +136,16 @@ const Enemy* get_enemy(Encounter encounter) {
     }
   }
   return nullptr; // No matching enemy
+}
+
+// Loot look up
+const LootTable* get_loot_table(Encounter encounter) {
+  for (const LootTable& table : loot_tables) {
+    if (table.enemy == encounter) {
+      return &table;
+    }
+  }
+  return nullptr;
 }
 
 // -- CLASSES -- 
@@ -231,9 +255,9 @@ public:
 // PLAYER --
 class Player {
 private: 
-  bool inCombat = false;
   Inventory inventory; // Inventory object
 public: 
+  bool inCombat = false;
   // Base Stats 
   int health = 50;
   int attack = 5;
@@ -256,7 +280,7 @@ public:
       return;
     }
     // Check in combat or not
-    if (!inCombat && item->type != ItemType::Healing) {
+    if (!inCombat && item->use_rule == UseRule::Combat) {
       std::cout << "You can only use healing items outside combat.\n";
       return;
     }
@@ -288,6 +312,7 @@ public:
 class Combat {
 private: 
   int combat_answer;
+  bool isShielding = false;
   Enemy enemy; // Current enemy only (make object instance)
 public: 
   int round_count = 1;
@@ -304,37 +329,90 @@ public:
     std::cin >> combat_answer;
     // Options 
     if (combat_answer == 1) {
-      // Attack
+      attack(player); // Attack
     } else if (combat_answer == 2) {
-      // Shield
+      shield(); // Shield
     } else if (combat_answer == 3) {
-      player.check_inventory();
+      player.check_inventory(); // Check Inventory
     } else if (combat_answer == 4) {
-      // Escape 
+      escape(player); // Escape 
     } else {
       std::cout << "Invalid input.";
     }
   }
   // TURN ALTERNATE METHOD 
   void run(Player& player) {
-    while (player.health > 0 && enemy.health > 0) {
+    player.inCombat = true;
+    while (player.health > 0 && enemy.health > 0 && player.inCombat) {
       std::cout << "\nPlayer turn: " << round_count << "\n";
       combat_options(player);
       // If the player dead or defeated the enemy, skip enemy's turn
-      if (player.health <= 0 || enemy.health <= 0) {
+      if (player.health <= 0) { // If player defeated 
+        std::cout << "Game Over.";
+        break;
+        // game_running = false here 
+      } else if (enemy.health <= 0) { // If enemy defeated 
+        enemy_defeated(player);
+        break;
+      } else if (!player.inCombat) {
+        // Player escaped
         break;
       }
       std::cout << "\nEnemy turn\n";
       enemy_turn(player); 
       round_count++;
     }
+    player.inCombat = false;
   }
   // ATTACK METHOD
-  
-  // SHIELD METHOD 
-  // ESCAPE METHOD 
+  void attack(Player& player) {
+    if (chance(enemy.dodge_chance)) {
+      std::cout << enemy.name << " dodged your attack!\n";
+      return; // Stop, no damage is dealt
+    }
+    enemy.health -= player.attack;
+    std::cout << "You hit " << enemy.name << " for " << player.attack << " damage.\n";
+  }
+  // SHIELD METHOD
+  void shield() {
+    isShielding = true;
+    std::cout << "You raised your shield, you will take less damage.\n";
+  }
+  // ESCAPE METHOD
+  void escape(Player& player) {
+    if (chance(enemy.Pescape_chance)) {
+      std::cout << "You managed to escape!\n";
+      player.inCombat = false; // End combat
+    }
+  } 
   // ENEMY'S OPTIONS METHOD
-  void enemy_turn() {
+  void enemy_turn(Player& player) {
+    if (isShielding) { // If player chose shield beforehand
+      int shield_damage; // Variable 
+      shield_damage = enemy.attack - player.defense; 
+      if (shield_damage < 0) {
+        shield_damage = 0;
+      }
+      player.health -= shield_damage;
+      std::cout << enemy.name << " attacked for " << shield_damage << " damage.\n";
+      // Reset values 
+      isShielding = false; 
+    } else { // If player didn't shield
+      player.health -= enemy.attack; 
+    }
+  }
+  // ENEMY DEFEATED METHOD (loot drops and progression)
+  void enemy_defeated(Player& player) {
+    if (enemy.type == CombatType::Normal) { // Loot drops for normal enemies only
+      const LootTable* table = get_loot_table(enemy.random_encounter); // Check for loot table
+      if (!chance(table->drop_chance)) { // If chance is not equal to the drop chance
+        std::cout << "No loot dropped.\n";
+        return;
+      }
+      std::size_t item_index = chance(table->rare_chance) ? table->rare_item : table->common_item;
+      const Item& item = item_catalog[item_index];
+      std::cout << enemy.name << " dropped: " << item.name << "\n";
+    }
   }
 };
 
