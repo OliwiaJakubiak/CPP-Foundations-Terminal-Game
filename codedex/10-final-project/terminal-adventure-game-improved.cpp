@@ -33,7 +33,11 @@ enum class Encounter {
   None,
   Slime,
   Zombie,
-  Wisp
+  Wisp,
+  MutatedSlime,
+  ZombieSoldier,
+  Wospo,
+  SecretBoss
 };
 
 // Item data 
@@ -61,6 +65,7 @@ struct Enemy {
   // Player Rates 
   int Pcrit_chance;
   int Pescape_chance;
+  int Pitem_escape_chance;
   CombatType type;
   Encounter random_encounter;
 };
@@ -90,15 +95,15 @@ const std::vector<Item> item_catalog = { // const so code cannot change it
 // -- ENEMY DATA -- 
 const std::vector<Enemy> enemy_list = {
   // Normal Enemies 
-  {"Slime", 7, 5, 10, 30, 0, 10, 70, 100, CombatType::Normal, Encounter::Slime},
-  {"Zombie", 15, 20, 25, 50, 10, 30, 50, 80, CombatType::Normal, Encounter::Zombie},
-  {"Wisp", 35, 30, 40, 50, 30, 50, 50, 30, CombatType::Normal, Encounter::Wisp},
+  {"Slime", 7, 5, 10, 30, 0, 10, 70, 90, 100, CombatType::Normal, Encounter::Slime},
+  {"Zombie", 15, 20, 25, 50, 10, 30, 50, 70, 80, CombatType::Normal, Encounter::Zombie},
+  {"Wisp", 35, 30, 40, 50, 30, 50, 50, 30, 50, CombatType::Normal, Encounter::Wisp},
   // Bosses
-  {"Mutated Slime", 70, 10, 15, 0, 0, 10, 70, 0, CombatType::MiniBoss, Encounter::None},
-  {"Zombie Soldier", 130, 20, 30, 0, 20, 30, 50, 0, CombatType::MiniBoss, Encounter::None},
-  {"Wospo", 200, 10, 40, 0, 30, 30, 30, 0, CombatType::MainBoss, Encounter::None},
+  {"Mutated Slime", 70, 10, 15, 0, 0, 10, 70, 0, 0, CombatType::MiniBoss, Encounter::MutatedSlime},
+  {"Zombie Soldier", 130, 20, 30, 0, 20, 30, 50, 0, 0, CombatType::MiniBoss, Encounter::ZombieSoldier},
+  {"Wospo", 200, 10, 40, 0, 30, 30, 30, 0, 0, CombatType::MainBoss, Encounter::Wospo},
   // Secret boss
-  {"SL00MP13", 300, 30, 50, 0, 10, 50, 50, 0, CombatType::SecretBoss, Encounter::None}
+  {"SL00MP13", 300, 30, 50, 0, 10, 50, 50, 0, 0, CombatType::SecretBoss, Encounter::SecretBoss}
 };
 
 // -- LOOT TABLE DATA --
@@ -293,6 +298,10 @@ public:
 class Player {
 private: 
   Inventory inventory; // Inventory object
+  bool defeatedMiniBoss1 = false;
+  bool defeatedMiniBoss2 = false;
+  bool defeatedMainBoss = false;
+  bool defeatedSecretBoss = false;
 public: 
   bool inCombat = false;
   // Base Stats 
@@ -343,7 +352,7 @@ public:
         escape_chance = 0; // Bosses cannot escape 
         std::cout << "You cannot escape from here.\n";
       } else {
-        escape_chance = current_enemy->Pescape_chance;
+        escape_chance = current_enemy->Pitem_escape_chance;
       }
       if (chance(escape_chance)) {
         std::cout << "You escaped!\n";
@@ -417,7 +426,18 @@ public:
   }
   // TURN ALTERNATE METHOD 
   void run(Player& player) {
-    player.inCombat = true;
+    player.inCombat = true; 
+    // Ambush check for normal enemies
+    if (enemy.type == CombatType::Normal && chance(enemy.ambush_chance)) {
+      std::cout << enemy.name << " ambushed!\n";
+      std::cout << "\nEnemy ambush turn\n";
+      enemy_turn(player);
+      if (player.health <= 0) {
+        std::cout << "Game Over.\n";
+        player.inCombat = false;
+        return;
+      }
+    }
     while (player.health > 0 && enemy.health > 0 && player.inCombat) {
       std::cout << "\nPlayer turn: " << round_count << "\n";
       combat_options(player);
@@ -430,11 +450,16 @@ public:
         enemy_defeated(player);
         break;
       } else if (!player.inCombat) {
-        // Player escaped
-        break;
+        break; // player escaped 
       }
       std::cout << "\nEnemy turn\n";
       enemy_turn(player); 
+      // Only advance if the player is not defeated 
+      if (player.health <= 0) {
+        std::cout << "Game Over.";
+        break;
+        // game_running = false here
+      }
       round_count++;
     }
     player.inCombat = false;
@@ -482,8 +507,8 @@ public:
     // Outcome 
     std::cout << enemy.name << " attacked for " << enemy_damage << " damage.\n";
     // Reset values 
-      player.defense_bonus = 0;
-      isShielding = false;
+    player.defense_bonus = 0;
+    isShielding = false;
   }
   // ENEMY DEFEATED METHOD (loot drops and progression)
   void enemy_defeated(Player& player) {
@@ -532,7 +557,14 @@ public:
         }
       }
     } else if (answer_nav == 2) {
-      next_room(); // Next Room 
+      Encounter encounter = next_room(); // Next Room
+      if (encounter != Encounter::None) {
+        const Enemy* found = get_enemy(encounter);
+        if (found != nullptr) {
+          Combat combat(*found);
+          combat.run(player);
+        }
+      }
     } else if (answer_nav == 3) {
       // Enter Previous or Check Inventory
       if (!starting_room) {
@@ -595,14 +627,49 @@ public:
     }
   }
   // NEXT ROOM METHOD
-  int next_room() {
-    current_room ++;
-    return current_room;
+  Encounter next_room() {
+    Encounter boss = Encounter::None;
+    if (current_room == 3 || current_room == 6 || current_room == 10) { // Bosses only happen once
+      std::cout << "You hear an ominous sound beyond the door\n";
+      std::cout << "Are you sure you'd like to proceed?\n";
+      std::cout << "Answer (1 for yes, 0 for no): ";
+      int answer_boss;
+      std::cin >> answer_boss;
+      if (answer_boss == 1) {
+        if (current_room == 3) {
+          // MUTATED SLIME 
+          boss = Encounter::MutatedSlime;
+        } else if (current_room == 6) {
+          // ZOMBIE SOLDIER
+          boss = Encounter::ZombieSoldier;
+        } else if (current_room == 10) {
+          // WOSPO
+          boss = Encounter::Wospo;
+        }
+      } else if (answer_boss == 0) {
+        return Encounter::None; // Stay in the room 
+      } else {
+        std::cout << "Invalid input\n"; 
+        return Encounter::None; // Stay in the room 
+      }
+    }
+    current_room++;
+    starting_room_check();
+    return boss;
   }
   // PREVIOUS ROOM METHOD
   int previous_room() {
     current_room --;
+    starting_room_check();
     return current_room;
+  }
+  // STARTING ROOM CHECK METHOD 
+  void starting_room_check() {
+    if (current_room == 1 || current_room == 4 || current_room == 7) {
+      starting_room = true;
+    } else {
+      starting_room = false;
+    }
   }
 };
 
