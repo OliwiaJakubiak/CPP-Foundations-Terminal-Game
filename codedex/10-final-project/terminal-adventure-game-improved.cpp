@@ -301,6 +301,7 @@ private:
   Inventory inventory; // Inventory object
 public: 
   bool inCombat = false;
+  bool game_over = false;
   // Base Stats 
   int health = 50;
   int attack = 5;
@@ -443,6 +444,7 @@ public:
   }
   // TURN ALTERNATE METHOD 
   void run(Player& player) {
+    player.enemies_encountered++; // Stats
     player.inCombat = true; 
     // Ambush check for normal enemies
     if (enemy.type == CombatType::Normal && chance(enemy.ambush_chance)) {
@@ -480,6 +482,15 @@ public:
       round_count++;
     }
     player.inCombat = false;
+    // Start secret boss immediately after wospo
+    if (enemy.type == CombatType::MainBoss && enemy.health <= 0 && player.enemies_killed >= 100 && !player.game_over) {
+      std::cout << "The path to the secret boss opens!\n";
+      const Enemy* secret_boss = get_enemy(Encounter::SecretBoss);
+      if (secret_boss != nullptr) {
+        Combat secret_combat(*secret_boss);
+        secret_combat.run(player);
+      }
+    }
   }
   // ATTACK METHOD
   void attack(Player& player) {
@@ -487,10 +498,16 @@ public:
       std::cout << enemy.name << " dodged your attack!\n";
       return; // Stop, no damage is dealt
     }
-    int attack_damage = player.attack + player.attack_bonus; // Checking if atk buff item was used 
+    bool critical = chance(enemy.Pcrit_chance);
+    int attack_damage = critical ? player.crit_attack : player.attack;
+    attack_damage += player.attack_bonus; // Keep any item bonus 
     enemy.health -= attack_damage;
-    std::cout << "You hit " << enemy.name << " for " << player.attack << " damage.\n";
-    player.attack_bonus = 0; // Reset after 1 use 
+    if (critical) {
+      std::cout << "Critical hit! You hit " << enemy.name << " for " << attack_damage << " damage.\n";  
+    } else {
+      std::cout << "You hit " << enemy.name << " for " << attack_damage << " damage.\n";
+    }
+    player.attack_bonus = 0; // Used on successful hit
   }
   // SHIELD METHOD
   void shield() {
@@ -506,31 +523,37 @@ public:
   } 
   // ENEMY'S OPTIONS METHOD
   void enemy_turn(Player& player) {
-    int enemy_damage = enemy.attack;
-    if (isShielding) { // If player chose to shield beforehand 
-      // Apply player's defense stat
-      enemy_damage -= player.defense;
-      if (enemy_damage < 0) {
-        enemy_damage = 0; // Make sure it doesnt go below 0
-      }
-      player.health -= enemy_damage;
-    } else { // If player didnt shield 
-      enemy_damage -= player.defense_bonus; // Apply defense bonus if player used def item
-      if (enemy_damage < 0) {
-        enemy_damage = 0; // Make sure it doesnt go below 0
-      }
-      player.health -= enemy_damage;
+    // Roll for crtical hit and choose enemies damage 
+    bool critical = chance(enemy.crit_chance);
+    int enemy_damage = critical ? enemy.crit_attack : enemy.attack;
+    // Shielding and defense bonus reduce damage 
+    int damage_reduction = player.defense_bonus;
+    if (isShielding) {
+      damage_reduction += player.defense;
     }
-    // Outcome 
+    enemy_damage -= damage_reduction;
+    if (enemy_damage < 0) {
+      enemy_damage = 0;
+    }
+    player.health -= enemy_damage;
+    player.damage_taken += enemy_damage;
+    if (critical) {
+      std::cout << enemy.name << " landed a critical hit!\n";
+    }
     std::cout << enemy.name << " attacked for " << enemy_damage << " damage.\n";
-    // Reset values 
+    // Reset temporary defenses 
     player.defense_bonus = 0;
     isShielding = false;
   }
   // ENEMY DEFEATED METHOD (loot drops and progression)
   void enemy_defeated(Player& player) {
+    player.enemies_killed++; // Stats
     if (enemy.type == CombatType::Normal) { // Loot drops for normal enemies only
       const LootTable* table = get_loot_table(enemy.random_encounter); // Check for loot table
+      if (table == nullptr) {
+        std::cout << "No loot table found\n";
+        return;
+      }
       if (!chance(table->drop_chance)) { // If chance is not equal to the drop chance
         std::cout << "No loot dropped.\n";
         return;
@@ -538,6 +561,7 @@ public:
       std::size_t item_index = chance(table->rare_chance) ? table->rare_item : table->common_item;
       const Item& item = item_catalog[item_index];
       std::cout << enemy.name << " dropped: " << item.name << "\n";
+      player.items_found++; // Stats
       player.add_loot(item);
       return;
     } else if (enemy.type == CombatType::MiniBoss1) {
@@ -549,9 +573,15 @@ public:
     } else if (enemy.type == CombatType::MainBoss) {
       std::cout << "You have defeated the main boss!\n";
       player.level_up(enemy.type);
+      if (player.enemies_killed >= 100) {
+        std::cout << "The path to the secret boss has opened!\n";
+      } else {
+        std::cout << "You have not defeated 100 enemies, the adventure ends here.\n";
+        player.game_over = true;
+      }
     } else if (enemy.type == CombatType::SecretBoss) {
       std::cout << "You have defeated the secret boss!\n";
-      // End game here 
+      player.game_over = true;
     }
   }
 };
@@ -567,11 +597,11 @@ public:
   void navigation_input(Player& player) {
     int answer_nav;
     std::cout << "ROOM: " << current_room << "\n" << "What would you like to do?\n";
-    std::cout << "1) Pace Room\n" << "2) Enter Next Room\n" << (starting_room ? "" : "3) Enter Previous Room\n") << (starting_room ? "3) Check Inventory\n" : "4) Check Inventory\n") << (starting_room ? "4) Check Stats" : "5) Check Stats");
+    std::cout << "1) Pace Room\n" << "2) Enter Next Room\n" << (starting_room ? "" : "3) Enter Previous Room\n") << (starting_room ? "3) Check Inventory\n" : "4) Check Inventory\n") << (starting_room ? "4) Check Stats\n" : "5) Check Stats\n");
     std::cout << "Answer (Type corresponding number): ";
     std::cin >> answer_nav;
     if (answer_nav == 1) {
-      Encounter encounter = pace(); // Pace Room 
+      Encounter encounter = pace(player); // Pace Room 
       if (encounter != Encounter::None) {
         const Enemy* found = get_enemy(encounter);
         if (found != nullptr) {
@@ -580,7 +610,7 @@ public:
         }
       }
     } else if (answer_nav == 2) {
-      Encounter encounter = next_room(); // Next Room
+      Encounter encounter = next_room(player); // Next Room
       if (encounter != Encounter::None) {
         const Enemy* found = get_enemy(encounter);
         if (found != nullptr) {
@@ -591,7 +621,7 @@ public:
     } else if (answer_nav == 3) {
       // Enter Previous or Check Inventory
       if (!starting_room) {
-        previous_room(); // Previous Room 
+        previous_room(player); // Previous Room 
       } else {
         player.check_inventory(); // Check Inventory   
       } 
@@ -614,7 +644,8 @@ public:
     }
   }
   // PACE ROOM METHOD
-  Encounter pace() {
+  Encounter pace(Player& player) {
+    player.movement++; // Stats
     int result = rollPercent();
     // Rooms: 1, 2 and 3
     if (current_room >= 1 && current_room <= 3) {
@@ -657,7 +688,7 @@ public:
     }
   }
   // NEXT ROOM METHOD
-  Encounter next_room() {
+  Encounter next_room(Player& player) {
     Encounter boss = Encounter::None;
     if (current_room == 3 || current_room == 6 || current_room == 10) { // Bosses only happen once
       std::cout << "You hear an ominous sound beyond the door\n";
@@ -684,12 +715,14 @@ public:
       }
     }
     current_room++;
+    player.movement++; // Stats
     starting_room_check();
     return boss;
   }
   // PREVIOUS ROOM METHOD
-  int previous_room() {
+  int previous_room(Player& player) {
     current_room --;
+    player.movement++; // Stats
     starting_room_check();
     return current_room;
   }
@@ -705,4 +738,13 @@ public:
 
 int main() {
   // Game Loop
+  Player player;
+  Navigation navigation;
+  while (player.health > 0 && !player.game_over) {
+    navigation.navigation_input(player);
+  }
+  if (player.health <= 0) {
+    std::cout << "Game Over.\n";
+  }
+  return 0;
 }
