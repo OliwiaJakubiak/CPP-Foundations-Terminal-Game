@@ -23,7 +23,8 @@ enum class UseRule {
 // Combat Type 
 enum class CombatType {
   Normal,
-  MiniBoss,
+  MiniBoss1,
+  MiniBoss2,
   MainBoss,
   SecretBoss
 };
@@ -99,8 +100,8 @@ const std::vector<Enemy> enemy_list = {
   {"Zombie", 15, 20, 25, 50, 10, 30, 50, 70, 80, CombatType::Normal, Encounter::Zombie},
   {"Wisp", 35, 30, 40, 50, 30, 50, 50, 30, 50, CombatType::Normal, Encounter::Wisp},
   // Bosses
-  {"Mutated Slime", 70, 10, 15, 0, 0, 10, 70, 0, 0, CombatType::MiniBoss, Encounter::MutatedSlime},
-  {"Zombie Soldier", 130, 20, 30, 0, 20, 30, 50, 0, 0, CombatType::MiniBoss, Encounter::ZombieSoldier},
+  {"Mutated Slime", 70, 10, 15, 0, 0, 10, 70, 0, 0, CombatType::MiniBoss1, Encounter::MutatedSlime},
+  {"Zombie Soldier", 130, 20, 30, 0, 20, 30, 50, 0, 0, CombatType::MiniBoss2, Encounter::ZombieSoldier},
   {"Wospo", 200, 10, 40, 0, 30, 30, 30, 0, 0, CombatType::MainBoss, Encounter::Wospo},
   // Secret boss
   {"SL00MP13", 300, 30, 50, 0, 10, 50, 50, 0, 0, CombatType::SecretBoss, Encounter::SecretBoss}
@@ -298,10 +299,6 @@ public:
 class Player {
 private: 
   Inventory inventory; // Inventory object
-  bool defeatedMiniBoss1 = false;
-  bool defeatedMiniBoss2 = false;
-  bool defeatedMainBoss = false;
-  bool defeatedSecretBoss = false;
 public: 
   bool inCombat = false;
   // Base Stats 
@@ -312,6 +309,12 @@ public:
   int defense = 2;
   int defense_bonus = 0;
   int level = 1;
+  // Game Progression Stats Tracking (Base)
+  int movement = 0; // Moving throughout rooms 
+  int enemies_encountered = 0;
+  int enemies_killed = 0;
+  int damage_taken = 0;
+  int items_found = 0; // Loot found 
   // --  
   // CHECK INVENTORY METHOD
   void check_inventory(const Enemy* current_enemy = nullptr) {
@@ -365,30 +368,44 @@ public:
     inventory.remove_item(slot);
   }
   // LEVEL UP METHOD 
-  void level_up() {
+  void level_up(CombatType defeated_boss) {
     level++;
     // MINI BOSS 1
-    health = 100;
-    attack = 10;
-    crit_attack = 15;
-    defense = 5;
-    inventory.add_slots(3); // Call the add slots method from Inventory class using inventory object 
+    if (defeated_boss == CombatType::MiniBoss1) {
+      health = 100;
+      attack = 10;
+      crit_attack = 15;
+      defense = 5;
+      inventory.add_slots(3); // Call the add slots method from Inventory class using inventory object 
+    } 
     // MINI BOSS 2
-    health = 150;
-    attack = 15;
-    crit_attack = 20;
-    defense = 10;
-    inventory.add_slots(5); // 10 slots 
+    if (defeated_boss == CombatType::MiniBoss2) {
+      health = 150;
+      attack = 15;
+      crit_attack = 20;
+      defense = 10;
+      inventory.add_slots(5); // 10 slots 
+    }
     // MAIN BOSS 
-    health = 200;
-    attack = 20;
-    crit_attack = 30;
-    defense = 20;
-    // inventory stays at 10
+    if (defeated_boss == CombatType::MainBoss) {
+      health = 200;
+      attack = 20;
+      crit_attack = 30;
+      defense = 20;
+      // inventory stays at 10
+    }
   }
   // ADD ITEM WRAPPER METHOD (so can be accessed from combat)
   void add_loot(const Item& item) {
     inventory.add_loot(item);
+  }
+  void check_stats() {
+    std::cout << "Current Stats:\n";
+    std::cout << "Steps Taken: " << movement << "\n";
+    std::cout << "Enemies Encountered: " << enemies_encountered << "\n";
+    std::cout << "Enemies Killed: " << enemies_killed << "\n";
+    std::cout << "Damage Taken: " << damage_taken << "\n";
+    std::cout << "Items Found: " << items_found << "\n"; 
   }
 };
 
@@ -523,12 +540,18 @@ public:
       std::cout << enemy.name << " dropped: " << item.name << "\n";
       player.add_loot(item);
       return;
-    } else if (enemy.type == CombatType::MiniBoss) {
+    } else if (enemy.type == CombatType::MiniBoss1) {
       std::cout << "You have received a door key!\n";
+      player.level_up(enemy.type);
+    } else if (enemy.type == CombatType::MiniBoss2) {
+      std::cout << "You have received a door key!\n";
+      player.level_up(enemy.type);
     } else if (enemy.type == CombatType::MainBoss) {
       std::cout << "You have defeated the main boss!\n";
+      player.level_up(enemy.type);
     } else if (enemy.type == CombatType::SecretBoss) {
       std::cout << "You have defeated the secret boss!\n";
+      // End game here 
     }
   }
 };
@@ -544,7 +567,7 @@ public:
   void navigation_input(Player& player) {
     int answer_nav;
     std::cout << "ROOM: " << current_room << "\n" << "What would you like to do?\n";
-    std::cout << "1) Pace Room\n" << "2) Enter Next Room\n" << (starting_room ? "" : "3) Enter Previous Room\n") << (starting_room ? "3) Check Inventory\n" : "4) Check Inventory\n");
+    std::cout << "1) Pace Room\n" << "2) Enter Next Room\n" << (starting_room ? "" : "3) Enter Previous Room\n") << (starting_room ? "3) Check Inventory\n" : "4) Check Inventory\n") << (starting_room ? "4) Check Stats" : "5) Check Stats");
     std::cout << "Answer (Type corresponding number): ";
     std::cin >> answer_nav;
     if (answer_nav == 1) {
@@ -573,11 +596,18 @@ public:
         player.check_inventory(); // Check Inventory   
       } 
     } else if (answer_nav == 4) {
-       player.check_inventory(); // Check Inventory 
+      // Check Inventory or Check Stats
       if (!starting_room) {
         player.check_inventory(); // Check Inventory
       } else {
-        std::cout << "Invalid input\n"; // Invalid
+        player.check_stats(); // Check Stats
+      }
+    } else if (answer_nav == 5) {
+      // Check Stats 
+      if (!starting_room) {
+        player.check_stats(); // Check Stats
+      } else {
+        std::cout << "Invalid input\n";
       }
     } else {
       std::cout << "Invalid input\n";
