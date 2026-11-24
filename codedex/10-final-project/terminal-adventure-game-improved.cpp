@@ -463,8 +463,8 @@ public:
       // If the player dead or defeated the enemy, skip enemy's turn
       if (player.health <= 0) { // If player defeated 
         std::cout << "Game Over.";
+        player.game_over = true;
         break;
-        // game_running = false here 
       } else if (enemy.health <= 0) { // If enemy defeated 
         enemy_defeated(player);
         break;
@@ -476,8 +476,8 @@ public:
       // Only advance if the player is not defeated 
       if (player.health <= 0) {
         std::cout << "Game Over.";
+        player.game_over = true;
         break;
-        // game_running = false here
       }
       round_count++;
     }
@@ -519,6 +519,8 @@ public:
     if (chance(enemy.Pescape_chance)) {
       std::cout << "You managed to escape!\n";
       player.inCombat = false; // End combat
+    } else {
+      std::cout << "You did not manage to escape\n";
     }
   } 
   // ENEMY'S OPTIONS METHOD
