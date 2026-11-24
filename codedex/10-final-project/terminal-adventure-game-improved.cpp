@@ -77,7 +77,7 @@ struct LootTable {
 
 const std::vector<Item> item_catalog = { // const so code cannot change it
   // Slime Drops 
-  {"Sticky Pebble", "Throw it at enemies to distract them", "Common", ItemType::Escape, UseRule::Combat, 100},
+  {"Sticky Pebble", "Throw it at enemies to distract them", "Common", ItemType::Escape, UseRule::Combat, 0},
   {"Sticker Rock", "Attach it to your weapon to raise attack power", "Rare", ItemType::Attack, UseRule::Combat, 5},
   // Zombie Drops 
   {"Wripped Bandage", "Wrap remains to soothe your wounds", "Common", ItemType::Healing, UseRule::Anytime, 5},
@@ -280,6 +280,13 @@ public:
     slots[choice - 1] = item;
     return true;
   } 
+  // REMOVE ITEM METHOD 
+  void remove_item(int slot) {
+    if (slot < 1 || static_cast<std::size_t>(slot) > slots.size()) {
+      return;
+    }
+    slots[slot - 1] = Item{};
+  }
 };
 
 // PLAYER --
@@ -291,19 +298,21 @@ public:
   // Base Stats 
   int health = 50;
   int attack = 5;
+  int attack_bonus = 0;
   int crit_attack = 7;
   int defense = 2;
+  int defense_bonus = 0;
   int level = 1;
   // --  
   // CHECK INVENTORY METHOD
-  void check_inventory() {
+  void check_inventory(const Enemy* current_enemy = nullptr) {
     int slot = inventory.display_inventory(); // if player chooses use item, return slot value is stored otherwise just display is called
     if (slot != 0) {
-      use_item(slot);
+      use_item(slot, current_enemy);
     } 
   }
   // USE ITEM METHOD 
-  void use_item(int slot) {
+  void use_item(int slot, const Enemy* current_enemy = nullptr) {
     // Check whether look up successful
     const Item* item = inventory.get_item(slot);
     if (item == nullptr) {
@@ -318,23 +327,55 @@ public:
     if (item->type == ItemType::Healing) {
       health += item->amount;
       std::cout << "You healed for " << item->amount << ".\n";
-    } else if (item->type == ItemType::Attack) {
-      attack += item->amount;
-      std::cout << "You raised your attack to " << attack << ".\n";
-      // REMEMBER TO RESET AFTER TURN ENDS HERE
-    } else if (item->type == ItemType::Defense) {
-      defense += item->amount;
-      std::cout << "You raised your shields defense to " << defense << ".\n";
-      // REMEMBER TO RESET AFTER TURN ENDS HERE
-    } else if (item->type == ItemType::Escape) {
-      // ESCAPE LOGIC HERE % BASED 
+    } else if (item->type == ItemType::Attack) { // Attack items 
+      attack_bonus += item->amount;
+      std::cout << "Your next attack gets a + " << attack_bonus << " bonus.\n";
+    } else if (item->type == ItemType::Defense) { // Defense items 
+      defense_bonus += item->amount;
+      std::cout << "You will take " << defense_bonus << " less attack damage next turn.\n";
+    } else if (item->type == ItemType::Escape) { // Escape items
+      if (current_enemy == nullptr) { // Extra check
+        std::cout << "You can only use this item in combat.\n"; 
+        return;
+      }
+      int escape_chance = 0;
+      if (current_enemy->type != CombatType::Normal) {
+        escape_chance = 0; // Bosses cannot escape 
+        std::cout << "You cannot escape from here.\n";
+      } else {
+        escape_chance = current_enemy->Pescape_chance;
+      }
+      if (chance(escape_chance)) {
+        std::cout << "You escaped!\n";
+        inCombat = false;
+      } else {
+        std::cout << "The escape item failed...\n";
+      }
     }
+    // Remove the item after use 
+    inventory.remove_item(slot);
   }
   // LEVEL UP METHOD 
   void level_up() {
     level++;
-    // if first boss defeated (add more checks later) 
-    inventory.add_slots(3); // Call the add slots method from Inventory class using inventory object
+    // MINI BOSS 1
+    health = 100;
+    attack = 10;
+    crit_attack = 15;
+    defense = 5;
+    inventory.add_slots(3); // Call the add slots method from Inventory class using inventory object 
+    // MINI BOSS 2
+    health = 150;
+    attack = 15;
+    crit_attack = 20;
+    defense = 10;
+    inventory.add_slots(5); // 10 slots 
+    // MAIN BOSS 
+    health = 200;
+    attack = 20;
+    crit_attack = 30;
+    defense = 20;
+    // inventory stays at 10
   }
   // ADD ITEM WRAPPER METHOD (so can be accessed from combat)
   void add_loot(const Item& item) {
@@ -367,7 +408,7 @@ public:
     } else if (combat_answer == 2) {
       shield(); // Shield
     } else if (combat_answer == 3) {
-      player.check_inventory(); // Check Inventory
+      player.check_inventory(&enemy); // Check Inventory
     } else if (combat_answer == 4) {
       escape(player); // Escape 
     } else {
@@ -404,8 +445,10 @@ public:
       std::cout << enemy.name << " dodged your attack!\n";
       return; // Stop, no damage is dealt
     }
-    enemy.health -= player.attack;
+    int attack_damage = player.attack + player.attack_bonus; // Checking if atk buff item was used 
+    enemy.health -= attack_damage;
     std::cout << "You hit " << enemy.name << " for " << player.attack << " damage.\n";
+    player.attack_bonus = 0; // Reset after 1 use 
   }
   // SHIELD METHOD
   void shield() {
@@ -421,19 +464,26 @@ public:
   } 
   // ENEMY'S OPTIONS METHOD
   void enemy_turn(Player& player) {
-    if (isShielding) { // If player chose shield beforehand
-      int shield_damage; // Variable 
-      shield_damage = enemy.attack - player.defense; 
-      if (shield_damage < 0) {
-        shield_damage = 0;
+    int enemy_damage = enemy.attack;
+    if (isShielding) { // If player chose to shield beforehand 
+      // Apply player's defense stat
+      enemy_damage -= player.defense;
+      if (enemy_damage < 0) {
+        enemy_damage = 0; // Make sure it doesnt go below 0
       }
-      player.health -= shield_damage;
-      std::cout << enemy.name << " attacked for " << shield_damage << " damage.\n";
-      // Reset values 
-      isShielding = false; 
-    } else { // If player didn't shield
-      player.health -= enemy.attack; 
+      player.health -= enemy_damage;
+    } else { // If player didnt shield 
+      enemy_damage -= player.defense_bonus; // Apply defense bonus if player used def item
+      if (enemy_damage < 0) {
+        enemy_damage = 0; // Make sure it doesnt go below 0
+      }
+      player.health -= enemy_damage;
     }
+    // Outcome 
+    std::cout << enemy.name << " attacked for " << enemy_damage << " damage.\n";
+    // Reset values 
+      player.defense_bonus = 0;
+      isShielding = false;
   }
   // ENEMY DEFEATED METHOD (loot drops and progression)
   void enemy_defeated(Player& player) {
